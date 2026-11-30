@@ -1,0 +1,90 @@
+/* Configuraciones para la página de inicio (index.html) */
+
+.inicio { max-width: 1100px; }
+
+.inicio-encabezado { margin-bottom: 8px; }
+
+/* Grupos (uno por esquema de la BD) */
+.grupo { margin-top: 28px; }
+.grupo h2 {
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #6b7280;
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+/* Cuadrícula de tarjetas */
+.tarjetas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+}
+
+.tarjeta {
+    --color: #2a7ae2;
+    --fondo: #eaf2fd;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 18px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-top: 4px solid var(--color);
+    border-radius: 6px;
+    color: #222;
+    text-decoration: none;
+    transition: box-shadow .15s, transform .15s;
+}
+
+a.tarjeta:hover {
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
+    transform: translateY(-2px);
+}
+a.tarjeta:focus-visible { outline: 2px solid var(--color); outline-offset: 2px; }
+
+.tarjeta .icono {
+    width: 42px;
+    height: 42px;
+    padding: 9px;
+    margin-bottom: 8px;
+    border-radius: 8px;
+    background: var(--fondo);
+    stroke: var(--color);
+    fill: none;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.tarjeta-titulo { font-weight: bold; font-size: 16px; }
+.tarjeta-desc { font-size: 13px; color: #6b7280; }
+
+/* Color por grupo */
+.c-personas   { --color: #2a7ae2; --fondo: #eaf2fd; }
+.c-logistica  { --color: #7e3fbf; --fondo: #f5effc; }
+.c-inventario { --color: #1e7a34; --fondo: #e6f4ea; }
+.c-reportes   { --color: #9ca3af; --fondo: #f3f4f6; }
+
+/* Tarjeta deshabilitada (pendiente) */
+.tarjeta.deshabilitada {
+    cursor: not-allowed;
+    background: #fafafa;
+    border-style: dashed;
+    border-top-style: solid;
+}
+.tarjeta.deshabilitada .tarjeta-titulo { color: #6b7280; }
+
+.insignia {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-size: 11px;
+    background: #fff4e0;
+    color: #a15c00;
+}
