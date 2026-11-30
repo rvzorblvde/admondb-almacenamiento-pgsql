@@ -19,7 +19,8 @@ class Entrega {
 
     // Domicilio: "NombreCliente Domicilio (n/total)"  ->  Brenda Niño Artillero (1/1)
     // n = posición del domicilio entre los del mismo cliente; total = domicilios del cliente.
-    private const DOMICILIOS_NUMERADOS = "SELECT d.id_domicilio,
+    // Pública: también la usa DetalleEntrega para concatenar la entrega.
+    public const DOMICILIOS_NUMERADOS = "SELECT d.id_domicilio,
                 c.nombre_cliente || ' ' || d.domicilio
                 || ' (' || ROW_NUMBER() OVER (PARTITION BY d.id_cliente ORDER BY d.id_domicilio)
                 || '/'  || COUNT(*)     OVER (PARTITION BY d.id_cliente) || ')' AS domicilio_display,
@@ -32,7 +33,9 @@ class Entrega {
         $sql = "WITH dom AS (" . self::DOMICILIOS_NUMERADOS . ")
                 SELECT " . self::COLUMNAS . ",
                 " . self::RUTA_DISPLAY . " AS ruta_display,
-                dom.domicilio_display
+                dom.domicilio_display,
+                (SELECT COUNT(*) FROM InfoLogistica.Detalle_Entrega de
+                    WHERE de.id_entrega = e.id_entrega) AS total_productos
                 FROM InfoLogistica.Entrega e
                 INNER JOIN InfoLogistica.Ruta r ON e.id_ruta = r.id_ruta
                 INNER JOIN dom ON e.id_domicilio = dom.id_domicilio
