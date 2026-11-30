@@ -110,6 +110,13 @@ function horaVista(?string $hora): string {
                         <?= $esEdicion ? '' : 'hidden' ?>>
                     Cancelar
                 </button>
+
+                <!-- Solo visible cuando hay una entrega seleccionada -->
+                <a id="btn-detalle" class="boton-morado"
+                   href="<?= $esEdicion ? 'detalle_entrega.php?id_entrega=' . (int) $datos['id_entrega'] : '#' ?>"
+                   <?= $esEdicion ? '' : 'hidden' ?>>
+                    Detalle de la entrega
+                </a>
             </div>
         </form>
     </section>
@@ -145,7 +152,8 @@ function horaVista(?string $hora): string {
                                 data-ruta="<?= e($entrega['id_ruta']) ?>"
                                 data-domicilio="<?= e($entrega['id_domicilio']) ?>"
                                 data-hora="<?= e(horaVista($entrega['hora_programada'])) ?>"
-                                data-estado="<?= e($entrega['estado_entrega']) ?>">
+                                data-estado="<?= e($entrega['estado_entrega']) ?>"
+                                data-productos="<?= (int) $entrega['total_productos'] ?>">
 
                                 <td><?= e($entrega['id_entrega']) ?></td>
                                 <td><?= e($entrega['ruta_display']) ?></td>

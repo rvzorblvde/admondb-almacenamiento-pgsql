@@ -15,6 +15,7 @@
     const btnGuardar = document.getElementById('btn-guardar');
     const btnEliminar = document.getElementById('btn-eliminar');
     const btnCancelar = document.getElementById('btn-cancelar');
+    const btnDetalle = document.getElementById('btn-detalle');
 
     const filas = document.querySelectorAll('#tabla-entregas tbody tr[data-id]');
 
@@ -27,6 +28,15 @@
 
         btnEliminar.hidden = !esEdicion;
         btnCancelar.hidden = !esEdicion;
+
+        // Botón morado: lleva a los productos de la entrega seleccionada
+        btnDetalle.hidden = !esEdicion;
+        btnDetalle.href = esEdicion ? 'detalle_entrega.php?id_entrega=' + encodeURIComponent(campoId.value) : '#';
+        const filaActual = esEdicion ? document.querySelector('#tabla-entregas tbody tr[data-id="' + campoId.value + '"]') : null;
+        const totalProductos = filaActual ? filaActual.dataset.productos : undefined;
+        btnDetalle.textContent = totalProductos !== undefined
+            ? 'Detalle de la entrega (' + totalProductos + ')'
+            : 'Detalle de la entrega';
 
         contenedorEstado.hidden = !esEdicion;
         campoEstado.disabled = !esEdicion;
