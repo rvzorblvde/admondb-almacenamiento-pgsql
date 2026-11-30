@@ -230,6 +230,15 @@ CREATE TABLE InfoLogistica.Detalle_Entrega (
 		REFERENCES InfoInventario.Producto(id_producto)
 );
 
+-- Llave primaria compuesta: un producto aparece una sola vez por entrega
+-- (para entregar más piezas se modifica cantidad_entregada).
+ALTER TABLE InfoLogistica.Detalle_Entrega
+	ADD CONSTRAINT pk_detalle_entrega PRIMARY KEY (id_entrega, id_producto);
+
+-- Validaciones de datos
+ALTER TABLE InfoLogistica.Detalle_Entrega
+	ADD CONSTRAINT chk_detalle_cantidad CHECK (cantidad_entregada > 0);
+
 
 -- Disparadores
 
@@ -594,7 +603,7 @@ SELECT * FROM InfoPersona.Transportista;
 
 SELECT * FROM InfoLogistica.Transporte;
 
-SELECT R.id_ruta, R.nombre_ruta, 
+SELECT R.id_ruta, R.nombre_ruta,
 	T.id_transportista, T.nombre_transportista, T.estado,
 	Tr.id_transporte, Tr.estado
 FROM InfoLogistica.Ruta R
