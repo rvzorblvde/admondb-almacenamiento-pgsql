@@ -115,7 +115,7 @@ function horaVista(?string $hora): string {
                 <a id="btn-detalle" class="boton-morado"
                    href="<?= $esEdicion ? 'detalle_entrega.php?id_entrega=' . (int) $datos['id_entrega'] : '#' ?>"
                    <?= $esEdicion ? '' : 'hidden' ?>>
-                    Detalle de la entrega
+                    Detalle Entrega
                 </a>
             </div>
         </form>

@@ -32,6 +32,10 @@
         // Botón morado: lleva a los productos de la entrega seleccionada
         btnDetalle.hidden = !esEdicion;
         btnDetalle.href = esEdicion ? 'detalle_entrega.php?id_entrega=' + encodeURIComponent(campoId.value) : '#';
+
+        contenedorEstado.hidden = !esEdicion;
+        campoEstado.disabled = !esEdicion;
+
         const filaActual = esEdicion ? document.querySelector('#tabla-entregas tbody tr[data-id="' + campoId.value + '"]') : null;
         const totalProductos = filaActual ? filaActual.dataset.productos : undefined;
         btnDetalle.textContent = totalProductos !== undefined
