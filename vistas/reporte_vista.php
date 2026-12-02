@@ -14,16 +14,15 @@
              REPORTE 1: Inventario por proveedor
              ============================================================ -->
         <section class="tarjeta-reporte" id="reporte-inventario">
-            <h2>Reporte de inventario por proveedor</h2>
-            <p class="ayuda">Productos distintos, unidades en existencia y valor del inventario de cada proveedor.</p>
-
+            <h2>Reporte de inventario por Proveedor</h2>
+            <p class="ayuda">Obtiene la cantidad de Productos distintos que tiene cada Proveedor, sus Unidades disponibles con Valor total del inventario. Permite filtrar por Proveedor y Zona de almacenamiento.</p>
             <form class="form-reporte" action="reportes.php#reporte-inventario" method="GET">
                 <input type="hidden" name="reporte" value="inventario">
 
                 <div class="campo">
                     <label for="id_proveedor">Proveedor</label>
                     <select id="id_proveedor" name="id_proveedor">
-                        <option value="">Todos los proveedores</option>
+                        <option value="">Todos los Proveedores</option>
                         <?php foreach ($proveedores as $p): ?>
                             <option value="<?= (int) $p['id_proveedor'] ?>"
                                 <?= $filtrosInventario['id_proveedor'] === (int) $p['id_proveedor'] ? 'selected' : '' ?>>
@@ -36,7 +35,7 @@
                 <div class="campo">
                     <label for="zona">Zona</label>
                     <select id="zona" name="zona">
-                        <option value="">Todas las zonas</option>
+                        <option value="">Todas las Zonas</option>
                         <?php foreach ($zonas as $z): ?>
                             <option value="<?= (int) $z ?>" <?= $filtrosInventario['zona'] === $z ? 'selected' : '' ?>>
                                 Zona <?= (int) $z ?>
@@ -54,8 +53,37 @@
                 <p class="mensaje-error" role="alert"><?= e($errores['inventario']) ?></p>
             <?php elseif ($resultadoInventario === null): ?>
                 <p class="vacio">Selecciona los filtros y presiona <strong>Generar reporte</strong>.</p>
-            <?php elseif (empty($resultadoInventario)): ?>
-                <p class="vacio">No hay productos que coincidan con los filtros seleccionados.</p>
+            <?php elseif (is_array($resultadoInventario) && count($resultadoInventario) === 0): ?>
+            <?php
+                $nombreProveedor = '';
+
+                foreach ($proveedores as $p) {
+                    if ((int) $p['id_proveedor'] === $filtrosInventario['id_proveedor']) {
+                        $nombreProveedor = $p['nombre_proveedor'];
+                        break;
+                    }
+                }
+            ?>
+
+            <p class="mensaje-inventario-vacio" role="status">
+                <?php if ($filtrosInventario['id_proveedor'] !== null && $filtrosInventario['zona'] !== null): ?>
+                    No se encontraron productos del proveedor
+                    <strong><?= e($nombreProveedor) ?></strong>
+                    en la zona
+                    <strong><?= (int) $filtrosInventario['zona'] ?></strong>.
+
+                <?php elseif ($filtrosInventario['id_proveedor'] !== null): ?>
+                    No se encontraron productos del proveedor
+                    <strong><?= e($nombreProveedor) ?></strong>.
+
+                <?php elseif ($filtrosInventario['zona'] !== null): ?>
+                    No se encontraron productos en la zona
+                    <strong><?= (int) $filtrosInventario['zona'] ?></strong>.
+
+                <?php else: ?>
+                    No hay productos registrados en el inventario.
+                <?php endif; ?>
+            </p>
             <?php else: ?>
                 <div class="tabla-contenedor">
                     <table class="tabla-reporte">
@@ -97,7 +125,7 @@
              ============================================================ -->
         <section class="tarjeta-reporte" id="reporte-rutas">
             <h2>Reporte de rutas con entregas pendientes</h2>
-            <p class="ayuda">Rutas que tienen al menos una entrega que no está completada ni cancelada.</p>
+            <p class="ayuda">Obtiene las Rutas con al menos una Entrega pendiente, indicando su Fecha, Transportista asignado, Estado y cantidad de Entregas sin completar ni cancelar. Permite filtrar por Fecha de Ruta y Transportista.</p>
 
             <form class="form-reporte" action="reportes.php#reporte-rutas" method="GET">
                 <input type="hidden" name="reporte" value="rutas">

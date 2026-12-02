@@ -79,8 +79,10 @@
                 </button>
 
                 <!-- Solo es visible cuando hay un registro seleccionado -->
+                <?php if (puede('DELETE', 'InfoPersona.Transportista')): ?>
                 <button type="submit" id="btn-eliminar" name="accion" value="eliminar"
                     class="boton-peligro" formnovalidate <?= $esEdicion ? '' : 'hidden' ?>>Eliminar</button>
+                <?php endif; ?>
             </div>
         </form>
     </section>

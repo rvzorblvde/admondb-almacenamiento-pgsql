@@ -74,7 +74,15 @@
 
         titulo.textContent     = hayProveedor ? 'Editar proveedor' : 'Nuevo proveedor';
         btnGuardar.textContent = hayProveedor ? 'Guardar cambios' : 'Registrar';
-        btnEliminar.hidden     = !hayProveedor;
+
+        const puedeInsertar = btnGuardar.dataset.puedeInsertar === '1';
+        const puedeModificar = btnGuardar.dataset.puedeModificar === '1';
+
+        btnGuardar.hidden = hayProveedor ? !puedeModificar : !puedeInsertar;
+
+        if (btnEliminar) {
+            btnEliminar.hidden = !hayProveedor;
+        }
 
         filas.forEach(function (fila) {
             fila.classList.toggle('fila-seleccionada', hayProveedor && fila.dataset.id === campoId.value);
@@ -154,6 +162,7 @@
     campoCorreo.addEventListener('input', function () {
         armarCorreo(campoCorreo.selectionStart);
     });
+
 
     // Si se cambia la empresa, se actualiza el dominio del correo
     campoEmpresa.addEventListener('input', function () {

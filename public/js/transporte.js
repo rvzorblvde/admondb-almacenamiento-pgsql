@@ -26,7 +26,6 @@
         'Camioneta Pick-Up': ['Toyota', 'Hilux']
     };
 
-
     // Asignar marca y modelo según el tipo de unidad
     function actualizarUnidad() {
         const unidad = unidades[campoTipo.value];
@@ -40,15 +39,22 @@
         }
     }
 
-
     // Cambiar entre registro y edición
     function actualizarModo() {
         const hayTransporte = campoId.value !== '';
 
         titulo.textContent = hayTransporte ? 'Editar transporte' : 'Nuevo transporte';
         btnGuardar.textContent = hayTransporte ? 'Guardar cambios' : 'Registrar';
-        btnEliminar.hidden = !hayTransporte;
-        
+
+        const puedeInsertar = btnGuardar.dataset.puedeInsertar === '1';
+        const puedeModificar = btnGuardar.dataset.puedeModificar === '1';
+
+        btnGuardar.hidden = hayTransporte ? !puedeModificar : !puedeInsertar;
+
+        if (btnEliminar) {
+            btnEliminar.hidden = !hayTransporte;
+        }
+
         // Estado solo visible al modificar.
         grupoEstado.hidden = !hayTransporte;
         campoEstado.disabled = !hayTransporte;
@@ -58,7 +64,6 @@
                 hayTransporte && fila.dataset.id === campoId.value);
         });
     }
-
 
     // Eliminar mensajes anteriores
     function limpiarErrores() {
@@ -70,7 +75,6 @@
             el.remove();
         });
     }
-
 
     // Cargar los datos de la fila seleccionada
     function cargarFila(fila) {
@@ -86,7 +90,6 @@
         campoPlaca.focus();
     }
 
-
     // Limpiar formulario
     function limpiar() {
         campoId.value = '';
@@ -101,7 +104,6 @@
         campoPlaca.focus();
     }
 
-
     // Seleccionar o deseleccionar una fila
     function alternarFila(fila) {
         if (campoId.value === fila.dataset.id)
@@ -110,16 +112,13 @@
             cargarFila(fila);
     }
 
-
     // Completar marca y modelo
     campoTipo.addEventListener('change', actualizarUnidad);
-
 
     // Convertir la placa a mayúsculas
     campoPlaca.addEventListener('input', function () {
         campoPlaca.value = campoPlaca.value.toUpperCase();
     });
-
 
     // Eventos de las filas
     filas.forEach(function (fila) {
@@ -135,15 +134,15 @@
         });
     });
 
-
     // Confirmación al eliminar
-    btnEliminar.addEventListener('click', function (evento) {
-        const placa = campoPlaca.value.trim() || 'este transporte';
+    if (btnEliminar) {
+        btnEliminar.addEventListener('click', function (evento) {
+            const placa = campoPlaca.value.trim() || 'este transporte';
 
-        if (!window.confirm('¿Eliminar el transporte con placa ' + placa + '? Esta acción no se puede deshacer.'))
-            evento.preventDefault();
-    });
-
+            if (!window.confirm('¿Eliminar el transporte con placa ' + placa + '? Esta acción no se puede deshacer.'))
+                evento.preventDefault();
+        });
+    }
 
     actualizarModo();
 

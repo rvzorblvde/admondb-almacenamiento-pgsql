@@ -6,8 +6,9 @@
     padding: 18px 20px;
     margin-bottom: 24px;
 }
-.tarjeta-reporte h2 { margin: 0 0 4px; font-size: 20px; }
-.tarjeta-reporte .ayuda { margin: 0 0 12px; color: #666; font-size: 14px; }
+
+.tarjeta-reporte h2 { margin: 0 0 4px; font-size: 24px; }
+.tarjeta-reporte .ayuda { margin: 0 0 12px; color: #666; font-size: 22px; }
 
 /* Filtros en una fila: dos campos + botón */
 .form-reporte {
@@ -18,6 +19,7 @@
     align-items: end;
     margin-bottom: 16px;
 }
+
 .form-reporte label { margin-top: 0; }
 .form-reporte .campo-boton button { white-space: nowrap; height: 38px; }
 
@@ -27,11 +29,36 @@
 
 /* Tabla de resultados */
 .tabla-reporte th.num,
-.tabla-reporte td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla-reporte td.num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
 .tabla-reporte tfoot th { background: #f7f7f7; }
 
 /* Estado de la ruta */
 .etiqueta-ruta-programada  { background: #e8f0fd; color: #1f63bb; }
 .etiqueta-ruta-en-curso    { background: #fff4e0; color: #9a5b00; }
 .etiqueta-ruta-completada  { background: #e6f4ea; color: #1e7a34; }
-.etiqueta-ruta-cancelada   { background: #eee;    color: #666; }
+.etiqueta-ruta-cancelada   { background: #eee; color: #666; }
+
+.lista-reportes {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+}
+
+.enlace-reporte {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+    margin-bottom: 0;
+}
+
+.enlace-reporte:hover {
+    border-color: #2a7ae2;
+    background: #f8fbff;
+}
+
+.enlace-reporte h3 { margin: 0 0 10px; }
+.enlace-reporte p { margin: 0; color: #666; }
