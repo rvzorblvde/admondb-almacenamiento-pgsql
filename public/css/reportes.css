@@ -1,0 +1,37 @@
+/* Estilos del módulo Reportes (complementan styles.css) */
+
+.tarjeta-reporte {
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+}
+.tarjeta-reporte h2 { margin: 0 0 4px; font-size: 20px; }
+.tarjeta-reporte .ayuda { margin: 0 0 12px; color: #666; font-size: 14px; }
+
+/* Filtros en una fila: dos campos + botón */
+.form-reporte {
+    max-width: none;               /* anula el max-width: 480px global de form */
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 14px;
+    align-items: end;
+    margin-bottom: 16px;
+}
+.form-reporte label { margin-top: 0; }
+.form-reporte .campo-boton button { white-space: nowrap; height: 38px; }
+
+@media (max-width: 700px) {
+    .form-reporte { grid-template-columns: 1fr; }
+}
+
+/* Tabla de resultados */
+.tabla-reporte th.num,
+.tabla-reporte td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tabla-reporte tfoot th { background: #f7f7f7; }
+
+/* Estado de la ruta */
+.etiqueta-ruta-programada  { background: #e8f0fd; color: #1f63bb; }
+.etiqueta-ruta-en-curso    { background: #fff4e0; color: #9a5b00; }
+.etiqueta-ruta-completada  { background: #e6f4ea; color: #1e7a34; }
+.etiqueta-ruta-cancelada   { background: #eee;    color: #666; }
