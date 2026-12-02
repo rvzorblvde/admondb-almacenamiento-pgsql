@@ -269,6 +269,7 @@
 
 
 <body>
+    <?php require __DIR__ . '/parciales/barra_sesion.php'; ?>
 
 
 <div class="contenedor">

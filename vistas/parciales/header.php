@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
+    <?php require __DIR__ . '/barra_sesion.php'; ?>
+
     <div class="contenedor">
         <h1><?= e($titulo) ?></h1>
 
