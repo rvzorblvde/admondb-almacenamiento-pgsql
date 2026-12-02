@@ -78,10 +78,12 @@
                         </button>
 
                         <!-- Solo visible cuando hay un cliente seleccionado -->
+                        <?php if (puede('DELETE', 'InfoPersona.Cliente')): ?>
                         <button type="submit" id="btn-eliminar" name="accion" value="eliminar"
                                 class="boton-peligro" formnovalidate <?= $esEdicion ? '' : 'hidden' ?>>
                             Eliminar
                         </button>
+                        <?php endif; ?>
                         <a id="btn-domicilios" class="boton-morado"
                            href="<?= $esEdicion ? 'domicilio.php?id_cliente=' . (int) $datos['id_cliente'] : '#' ?>"
                            <?= $esEdicion ? '' : 'hidden' ?>>

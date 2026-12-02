@@ -72,13 +72,18 @@
             <!-- Botones del formulario -->
             <div class="barra-acciones">
                 <!-- Lo registra si no hay un registro seleccionado, modifica si lo hay -->
-                <button type="submit" id="btn-guardar" name="accion" value="guardar" class="boton-principal">
+                <button type="submit" id="btn-guardar" name="accion" value="guardar" class="boton-principal"
+                    data-puede-insertar="<?= puede('INSERT', 'InfoPersona.Proveedor') ? '1' : '0' ?>"
+                    data-puede-modificar="<?= puede('UPDATE', 'InfoPersona.Proveedor') ? '1' : '0' ?>"
+                    <?= puede($esEdicion ? 'UPDATE' : 'INSERT', 'InfoPersona.Proveedor') ? '' : 'hidden' ?>>
                     <?= $esEdicion ? 'Guardar cambios' : 'Registrar' ?>
                 </button>
 
                 <!-- Solo es visible cuando hay un registro seleccionado -->
-                <button type="submit" id="btn-eliminar" name="accion" value="eliminar"
-                    class="boton-peligro" formnovalidate <?= $esEdicion ? '' : 'hidden' ?>>Eliminar</button>
+                <?php if (puede('DELETE', 'InfoPersona.Proveedor')): ?>
+                    <button type="submit" id="btn-eliminar" name="accion" value="eliminar"
+                        class="boton-peligro" formnovalidate <?= $esEdicion ? '' : 'hidden' ?>>Eliminar</button>
+                <?php endif; ?>
             </div>
         </form>
     </section>

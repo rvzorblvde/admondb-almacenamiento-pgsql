@@ -45,9 +45,9 @@ class Reporte
                 pr.id_proveedor,
                 pr.nombre_proveedor,
                 pr.nombre_empresa,
-                COUNT(p.id_producto)                 AS total_productos,
-                COALESCE(SUM(p.stock), 0)            AS unidades_totales,
-                COALESCE(SUM(p.precio * p.stock), 0) AS valor_inventario
+                COUNT(p.id_producto)                          AS total_productos,
+                COALESCE(SUM(p.stock), 0)                     AS unidades_totales,
+                COALESCE(SUM(p.precio::numeric * p.stock), 0) AS valor_inventario
             FROM InfoPersona.Proveedor pr
             INNER JOIN InfoInventario.Producto p
                 ON pr.id_proveedor = p.id_proveedor

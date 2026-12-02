@@ -59,8 +59,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $mensaje = $e->getMessage();
             error_log('Login fallido para "' . $usuario . '": ' . $mensaje);
 
-            $esCredencial = str_contains($mensaje, 'authentication failed')
+            // Identificar errores de autenticación sin distinguir
+            // si el usuario o la contraseña son incorrectos.
+            $esCredencial =
+                str_contains($mensaje, 'authentication failed')
+                || str_contains($mensaje, 'password authentication failed')
+                || str_contains($mensaje, 'no existe el rol')
                 || str_contains($mensaje, 'does not exist')
+                || str_contains($mensaje, 'autenticación')
+                || str_contains($mensaje, 'contraseña')
+                || str_contains($mensaje, 'password')
                 || str_contains($mensaje, 'pg_hba.conf')
                 || str_contains($mensaje, 'permission denied for database')
                 || str_contains($mensaje, 'not permitted to log in');
@@ -69,10 +77,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ? 'Usuario o contraseña incorrectos.'
                 : 'No se pudo conectar con el servidor de base de datos.';
 
-            // Pequeña pausa para frenar intentos por fuerza bruta.
+            // Mantener la pausa para limitar intentos de autenticación.
             usleep(500000);
+
+            // Mostrar el error una sola vez después de redirigir.
+            mensajeFlash('error', $error);
+            redirigir('login.php');
         }
     }
+    // Si no se inició sesión, limpiar el formulario.
+    $usuario = '';
+    $clave = '';
 } else {
     $flash = obtenerFlash();
 }

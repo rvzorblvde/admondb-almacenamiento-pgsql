@@ -17,14 +17,16 @@
     const filas        = document.querySelectorAll('#tabla-transportistas tbody tr[data-id]');
     const grupoEstado  = document.getElementById('grupo-estado');
 
-
     // Ajustar títulos según si hay un transportista seleccionado
     function actualizarModo() {
         const hayTransportista = campoId.value !== '';
 
         titulo.textContent = hayTransportista ? 'Editar transportista' : 'Nuevo transportista';
         btnGuardar.textContent = hayTransportista ? 'Guardar cambios' : 'Registrar';
-        btnEliminar.hidden = !hayTransportista;
+
+        if (btnEliminar) {
+            btnEliminar.hidden = !hayTransportista;
+        }
 
         // El estado solo aparece cuando se modifica un transportista.
         grupoEstado.hidden = !hayTransportista;
@@ -34,7 +36,6 @@
             fila.classList.toggle('fila-seleccionada', hayTransportista && fila.dataset.id === campoId.value);
         });
     }
-
 
     // Cargar los datos del transportista seleccionado
     function cargarFila(fila) {
@@ -49,7 +50,6 @@
         campoNombre.focus();
     }
 
-
     // Eliminar mensajes de error del formulario
     function limpiarErrores() {
         form.querySelectorAll('.texto-error').forEach(function (el) {
@@ -60,7 +60,6 @@
             el.remove();
         });
     }
-
 
     // Limpiar los campos para registrar otro transportista
     function limpiar() {
@@ -75,7 +74,6 @@
         campoNombre.focus();
     }
 
-
     // Seleccionar o deseleccionar una fila
     function alternarFila(fila) {
         if (campoId.value === fila.dataset.id)
@@ -83,7 +81,6 @@
         else
             cargarFila(fila);
     }
-
 
     // Eventos de las filas de la tabla
     filas.forEach(function (fila) {
@@ -101,15 +98,15 @@
 
     });
 
-
     // Confirmar antes de eliminar
-    btnEliminar.addEventListener('click', function (evento) {
-        const nombre = campoNombre.value.trim() || 'este transportista';
+    if (btnEliminar) {
+        btnEliminar.addEventListener('click', function (evento) {
+            const nombre = campoNombre.value.trim() || 'este transportista';
 
-        if (!window.confirm('¿Eliminar a ' + nombre + '? Esta acción no se puede deshacer.'))
-            evento.preventDefault();
-    });
-
+            if (!window.confirm('¿Eliminar a ' + nombre + '? Esta acción no se puede deshacer.'))
+                evento.preventDefault();
+        });
+    }
 
     actualizarModo();
 

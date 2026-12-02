@@ -95,14 +95,19 @@
 
             <!-- Botones -->
             <div class="barra-acciones">
-                <button type="submit" id="btn-guardar" name="accion" value="guardar" class="boton-principal">
+                <button type="submit" id="btn-guardar" name="accion" value="guardar" class="boton-principal"
+                        data-puede-insertar="<?= puede('INSERT', 'InfoLogistica.Transporte') ? '1' : '0' ?>"
+                        data-puede-modificar="<?= puede('UPDATE', 'InfoLogistica.Transporte') ? '1' : '0' ?>"
+                        <?= puede($esEdicion ? 'UPDATE' : 'INSERT', 'InfoLogistica.Transporte') ? '' : 'hidden' ?>>
                     <?= $esEdicion ? 'Guardar cambios' : 'Registrar' ?>
                 </button>
 
+                <?php if (puede('DELETE', 'InfoLogistica.Transporte')): ?>
                 <button type="submit" id="btn-eliminar" name="accion" value="eliminar"
                         class="boton-peligro" formnovalidate <?= $esEdicion ? '' : 'hidden' ?>>
                     Eliminar
                 </button>
+                <?php endif; ?>
             </div>
         </form>
     </section>

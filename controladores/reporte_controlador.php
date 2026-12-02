@@ -5,7 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../config/helpers.php';
 require_once __DIR__ . '/../modelos/Reporte.php';
 
-// El acceso (sesión + rol_gerente) ya se validó en public/reportes.php.
+// El acceso (sesión + rol_gerente) ya se validó en la página pública del reporte.
 iniciarSesion();
 
 /*
@@ -39,9 +39,12 @@ $errores = [];
 $proveedores = $zonas = $transportistas = [];
 
 try {
-    $proveedores    = Reporte::listaProveedores();
-    $zonas          = Reporte::listaZonas();
-    $transportistas = Reporte::listaTransportistas();
+    if ($tipoReporte === 'inventario') {
+        $proveedores = Reporte::listaProveedores();
+        $zonas       = Reporte::listaZonas();
+    } else {
+        $transportistas = Reporte::listaTransportistas();
+    }
 } catch (PDOException $e) {
     error_log('Error al cargar catálogos de reportes: ' . $e->getMessage());
     $errores['general'] = 'No se pudieron cargar los filtros. Inténtalo de nuevo.';
@@ -52,7 +55,7 @@ try {
  * FILTROS SELECCIONADOS (se conservan en el formulario)
  * ============================================================
  */
-$reporte = (string) ($_GET['reporte'] ?? '');
+$reporte = isset($_GET['generar']) ? $tipoReporte : '';
 
 $zonaTexto = trim((string) ($_GET['zona'] ?? ''));
 $zona      = enteroOpcional($zonaTexto);
@@ -88,6 +91,7 @@ if ($reporte === 'inventario' && empty($errores['general'])) {
                 $filtrosInventario['id_proveedor'],
                 $filtrosInventario['zona']
             );
+
             $totalesInventario = [
                 'productos' => array_sum(array_map('intval', array_column($resultadoInventario, 'total_productos'))),
                 'unidades'  => array_sum(array_map('intval', array_column($resultadoInventario, 'unidades_totales'))),
@@ -116,7 +120,13 @@ if ($reporte === 'rutas' && empty($errores['general'])) {
     }
 }
 
-$flash  = obtenerFlash();
-$titulo = 'Reportes';
+$flash = obtenerFlash();
 
-require __DIR__ . '/../vistas/reporte_vista.php';
+$titulo = $tipoReporte === 'inventario'
+    ? 'Reporte de inventario por proveedor'
+    : 'Reporte de rutas con entregas pendientes';
+
+require __DIR__ . '/../vistas/'
+    . ($tipoReporte === 'inventario'
+        ? 'reporte_inventario_vista.php'
+        : 'reporte_rutas_vista.php');
