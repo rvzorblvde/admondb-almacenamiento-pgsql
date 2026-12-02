@@ -236,6 +236,47 @@ function requerirPagina(string $pagina): void
     }
 }
 
+/*
+ * ============================================================
+ * Roles de grupo
+ * ------------------------------------------------------------
+ * Algunas secciones (como Reportes) no dependen de una tabla,
+ * sino del puesto. El puesto es el rol de grupo de PostgreSQL
+ * del que hereda el usuario (gerente -> rol_gerente).
+ * ============================================================
+ */
+
+const ROL_GERENTE = 'rol_gerente';
+
+/** ¿El usuario actual pertenece (directa o indirectamente) al rol de grupo indicado? */
+function tieneRol(string $rol): bool
+{
+    static $cache = [];
+
+    if (!isset($cache[$rol])) {
+        try {
+            $stmt = conectar()->prepare("SELECT pg_has_role(CAST(:rol AS name), 'MEMBER')");
+            $stmt->execute([':rol' => $rol]);
+            $cache[$rol] = (bool) $stmt->fetchColumn();
+        } catch (PDOException $e) {
+            // El rol no existe o no se puede consultar: se trata como "sin permiso".
+            $cache[$rol] = false;
+        }
+    }
+
+    return $cache[$rol];
+}
+
+/** Protege una página que solo puede abrir quien tenga el rol indicado. */
+function requerirRol(string $rol): void
+{
+    requerirLogin();
+
+    if (!tieneRol($rol)) {
+        mostrarSinAcceso();
+    }
+}
+
 /** Pantalla 403 para cuando se entra a una página sin permiso. */
 function mostrarSinAcceso(): never
 {

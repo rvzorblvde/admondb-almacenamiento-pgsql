@@ -67,7 +67,7 @@ a.tarjeta:focus-visible { outline: 2px solid var(--color); outline-offset: 2px; 
 .c-personas   { --color: #2a7ae2; --fondo: #eaf2fd; }
 .c-logistica  { --color: #7e3fbf; --fondo: #f5effc; }
 .c-inventario { --color: #1e7a34; --fondo: #e6f4ea; }
-.c-reportes   { --color: #9ca3af; --fondo: #f3f4f6; }
+.c-reportes   { --color: #b45309; --fondo: #fef3c7; }
 
 /* Tarjeta deshabilitada (pendiente) */
 .tarjeta.deshabilitada {
