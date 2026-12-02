@@ -14,30 +14,28 @@ class Entrega {
     private const COLUMNAS = 'e.id_entrega, e.id_ruta, e.id_domicilio, e.fecha_programada, e.hora_programada,
                                 e.fecha_entrega_real, e.hora_entrega_real, e.estado_entrega';
 
+    // Las rutas y domicilios se leen de vistas de apoyo (ver script SQL):
+    // así el encargado de inventario puede trabajar con entregas sin tener
+    // acceso directo a las tablas Ruta, Cliente y Domicilio_Cliente.
+
     // Ruta: "HoraSalida [dd/mm] - NombreRuta"  ->  11:45 [20/10] - Almacen-SLP
-    private const RUTA_DISPLAY = "TO_CHAR(r.hora_salida, 'HH24:MI') || ' [' || TO_CHAR(r.fecha_ruta, 'DD/MM') || '] - ' || r.nombre_ruta";
+    private const RUTAS = 'InfoLogistica.vw_ruta_entrega';
 
     // Domicilio: "NombreCliente Domicilio (n/total)"  ->  Brenda Niño Artillero (1/1)
-    // n = posición del domicilio entre los del mismo cliente; total = domicilios del cliente.
     // Pública: también la usa DetalleEntrega para concatenar la entrega.
-    public const DOMICILIOS_NUMERADOS = "SELECT d.id_domicilio,
-                c.nombre_cliente || ' ' || d.domicilio
-                || ' (' || ROW_NUMBER() OVER (PARTITION BY d.id_cliente ORDER BY d.id_domicilio)
-                || '/'  || COUNT(*)     OVER (PARTITION BY d.id_cliente) || ')' AS domicilio_display,
-                c.nombre_cliente
-                FROM InfoPersona.Domicilio_Cliente d
-                INNER JOIN InfoPersona.Cliente c ON d.id_cliente = c.id_cliente";
+    public const DOMICILIOS_NUMERADOS = "SELECT id_domicilio, domicilio_display, nombre_cliente
+                FROM InfoLogistica.vw_domicilio_entrega";
 
     // Consultar las entregas y mostrar los datos concatenados de sus llaves foráneas.
     public static function listar(): array {
         $sql = "WITH dom AS (" . self::DOMICILIOS_NUMERADOS . ")
                 SELECT " . self::COLUMNAS . ",
-                " . self::RUTA_DISPLAY . " AS ruta_display,
+                r.ruta_display,
                 dom.domicilio_display,
                 (SELECT COUNT(*) FROM InfoLogistica.Detalle_Entrega de
                     WHERE de.id_entrega = e.id_entrega) AS total_productos
                 FROM InfoLogistica.Entrega e
-                INNER JOIN InfoLogistica.Ruta r ON e.id_ruta = r.id_ruta
+                INNER JOIN " . self::RUTAS . " r ON e.id_ruta = r.id_ruta
                 INNER JOIN dom ON e.id_domicilio = dom.id_domicilio
                 ORDER BY e.id_entrega DESC";
 
@@ -54,8 +52,8 @@ class Entrega {
 
     // Obtener las rutas para el selector.
     public static function listarRutas(): array {
-        $sql = "SELECT r.id_ruta, " . self::RUTA_DISPLAY . " AS ruta_display
-                FROM InfoLogistica.Ruta r
+        $sql = "SELECT r.id_ruta, r.ruta_display
+                FROM " . self::RUTAS . " r
                 ORDER BY r.fecha_ruta DESC, r.hora_salida";
 
         return conectar()->query($sql)->fetchAll();
@@ -75,7 +73,7 @@ class Entrega {
     public static function buscarRuta(int $idRuta): ?array {
         $stmt = conectar()->prepare(
             'SELECT id_ruta, fecha_ruta, hora_salida, hora_estimada_llegada, estado_ruta
-            FROM InfoLogistica.Ruta
+            FROM ' . self::RUTAS . '
             WHERE id_ruta = :id'
         );
         $stmt->execute([':id' => $idRuta]);
@@ -84,7 +82,7 @@ class Entrega {
     }
 
     public static function existeDomicilio(int $idDomicilio): bool {
-        $stmt = conectar()->prepare('SELECT 1 FROM InfoPersona.Domicilio_Cliente WHERE id_domicilio = :id');
+        $stmt = conectar()->prepare('SELECT 1 FROM InfoLogistica.vw_domicilio_entrega WHERE id_domicilio = :id');
         $stmt->execute([':id' => $idDomicilio]);
 
         return (bool) $stmt->fetchColumn();

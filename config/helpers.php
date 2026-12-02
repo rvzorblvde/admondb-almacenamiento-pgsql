@@ -18,6 +18,18 @@ function iniciarSesion(): void
     }
 }
 
+/**
+ * Cierra la sesión del usuario: borra todos sus datos y cambia el ID
+ * (el anterior queda inservible). La sesión sigue abierta, vacía,
+ * para poder dejar un mensaje flash en la pantalla de login.
+ */
+function cerrarSesionUsuario(): void
+{
+    iniciarSesion();
+    $_SESSION = [];
+    session_regenerate_id(true);
+}
+
 function tokenCsrf(): string
 {
     if (empty($_SESSION['csrf'])) {

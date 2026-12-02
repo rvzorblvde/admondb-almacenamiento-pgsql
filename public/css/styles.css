@@ -84,3 +84,31 @@ textarea { font-family: inherit; resize: vertical; }
 .selector-cliente { max-width: none; background: #f5effc; border-left: 4px solid #7e3fbf; padding: 4px 14px 14px; border-radius: 4px; margin-bottom: 20px; }
 .selector-fila { display: flex; gap: 10px; align-items: center; }
 .selector-fila select { max-width: 420px; }
+
+
+/* Barra de sesión (todas las páginas protegidas) */
+.barra-sesion {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 24px;
+    background: #1f2937;
+    color: #fff;
+}
+.barra-marca { color: #fff; font-weight: bold; text-decoration: none; letter-spacing: .02em; }
+.barra-marca:hover { text-decoration: underline; }
+.barra-usuario { display: flex; align-items: center; gap: 14px; }
+.barra-nombre { font-weight: bold; }
+.barra-sesion .form-logout { margin: 0; max-width: none; }
+.boton-logout {
+    padding: 6px 12px;
+    border: 1px solid rgba(255, 255, 255, .5);
+    border-radius: 4px;
+    background: transparent;
+    color: #fff;
+    font-size: 14px;
+    cursor: pointer;
+}
+.boton-logout:hover { background: rgba(255, 255, 255, .12); }
+.boton-logout:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }

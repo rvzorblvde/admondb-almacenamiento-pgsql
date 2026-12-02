@@ -2,13 +2,9 @@
 
 declare(strict_types=1);
 
-/*
- * ============================================================
- * producto.php
- * ------------------------------------------------------------
- * Punto de entrada del módulo Producto.
- * ============================================================
- */
+// Punto de entrada: exige sesión y permisos antes de cargar el módulo.
+require_once __DIR__ . '/../config/auth.php';
+requerirPagina('producto');
 
 require __DIR__
     .

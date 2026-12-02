@@ -313,7 +313,7 @@
 
 
 <body>
-
+<?php require __DIR__ . '/parciales/barra_sesion.php'; ?>
 
 <div class="contenedor">
 
@@ -736,7 +736,7 @@
 
 
                 </select>
-                
+
                 <?php if (!empty($errores['id_ubicacion'])): ?>
 
                     <span class="texto-error">
