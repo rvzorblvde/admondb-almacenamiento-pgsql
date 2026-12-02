@@ -51,7 +51,7 @@
 
         .contenedor
         {
-            max-width: 1250px;
+            max-width: 1400px;
 
             margin: 35px auto;
 
@@ -853,8 +853,8 @@
 
                                 data-nombre="<?= e($p['nombre_producto']) ?>"
 
-                                data-precio="<?= e($p['precio']) ?>"
-
+                                data-precio="<?= e(number_format((float) $p['precio'], 2, '.', '')) ?>"
+                                
                                 data-peso="<?= e($p['peso']) ?>"
 
                                 data-ancho="<?= e($ancho) ?>"
@@ -979,7 +979,7 @@
 
 
 <script
-    src="js/producto.js"
+    src="js/producto.js?v=<?= @filemtime(__DIR__ . '/../public/js/producto.js') ?: 0 ?>"
     defer
 ></script>
 

@@ -139,16 +139,53 @@ function puede(string $privilegio, string $tabla): bool
     return $cache[$clave];
 }
 
+/** ¿El usuario puede realizar una operación sobre una columna? */
+function puedeColumna(string $privilegio, string $tabla, string $columna): bool
+{
+    try {
+        $stmt = conectar()->prepare(
+            'SELECT has_column_privilege(:tabla, :columna, :privilegio)'
+        );
+
+        $stmt->execute([
+            ':tabla' => $tabla,
+            ':columna' => $columna,
+            ':privilegio' => $privilegio
+        ]);
+
+        return (bool) $stmt->fetchColumn();
+    } catch (PDOException $e) {
+        error_log($e->getMessage());
+        return false;
+    }
+}
+
 /** ¿El usuario puede abrir la página? (necesita SELECT en todo lo que la página consulta) */
 function puedeVerPagina(string $pagina): bool
 {
-    foreach (PAGINAS[$pagina]['lee'] ?? [] as $tabla) {
+    if (!isset(PAGINAS[$pagina])) {
+        return false;
+    }
+
+    // Logística puede consultar productos y modificar solamente el stock.
+    // No necesita acceso directo a Proveedor ni a Anaquel.
+    if (
+        $pagina === 'producto'
+        && puede('SELECT', 'InfoInventario.Producto')
+        && !puede('UPDATE', 'InfoInventario.Producto')
+        && puedeColumna('UPDATE', 'InfoInventario.Producto', 'stock')
+    ) {
+        return true;
+    }
+
+    // Las demás páginas conservan sus verificaciones originales.
+    foreach (PAGINAS[$pagina]['lee'] as $tabla) {
         if (!puede('SELECT', $tabla)) {
             return false;
         }
     }
 
-    return isset(PAGINAS[$pagina]);
+    return true;
 }
 
 /** Qué privilegio necesita la acción enviada por el formulario. */

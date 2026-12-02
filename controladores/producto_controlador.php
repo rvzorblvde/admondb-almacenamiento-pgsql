@@ -19,6 +19,76 @@ require_once __DIR__ . '/../modelos/Producto.php';
 
 iniciarSesion();
 
+/*
+ * ============================================================
+ * ACCESO DE LOGÍSTICA: CONSULTA Y CONTROL DE STOCK
+ * ============================================================
+ * El usuario con UPDATE(stock), pero sin UPDATE general,
+ * utiliza un formulario reducido.
+ */
+$soloStock =
+    puede('SELECT', 'InfoInventario.Producto')
+    && !puede('UPDATE', 'InfoInventario.Producto')
+    && puedeColumna('UPDATE', 'InfoInventario.Producto', 'stock');
+
+if ($soloStock) {
+
+    $erroresStock = [];
+    $flash = obtenerFlash();
+
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+        if (!csrfValido((string) ($_POST['csrf'] ?? ''))) {
+            $erroresStock['general'] = 'La solicitud no es válida.';
+        } elseif (($_POST['accion'] ?? '') !== 'actualizar_stock') {
+            $erroresStock['general'] = 'Acción no permitida.';
+        } else {
+
+            $idProducto = filter_var(
+                $_POST['id_producto'] ?? '',
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1]]
+            );
+
+            $stock = filter_var(
+                $_POST['stock'] ?? '',
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 0]]
+            );
+
+            if ($idProducto === false || $stock === false) {
+                $erroresStock['general'] = 'Seleccione un producto y un stock válido.';
+            } else {
+                try {
+                    $filas = Producto::modificarStock(
+                        (int) $idProducto,
+                        (int) $stock
+                    );
+
+                    if ($filas === 0) {
+                        $erroresStock['general'] =
+                            'No se modificó ningún registro. Compruebe el producto y el stock.';
+                    } else {
+                        mensajeFlash('exito', 'Stock actualizado correctamente.');
+                        redirigir('producto.php');
+                    }
+
+                } catch (PDOException $e) {
+                    error_log($e->getMessage());
+
+                    $erroresStock['general'] =
+                        'No se pudo actualizar el stock.';
+                }
+            }
+        }
+    }
+
+    $productos = Producto::listarStock();
+    $csrf = tokenCsrf();
+
+    require __DIR__ . '/../vistas/producto_stock_vista.php';
+    exit;
+}
 
 /*
  * ============================================================
