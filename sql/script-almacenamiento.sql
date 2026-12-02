@@ -823,3 +823,253 @@ INNER JOIN InfoLogistica.Transporte t
 INNER JOIN InfoPersona.Transportista tr
     ON r.id_transportista = tr.id_transportista
 ORDER BY r.id_ruta;
+
+-- Permisos
+CREATE OR REPLACE VIEW InfoLogistica.vw_ruta_entrega AS
+SELECT
+	r.id_ruta,
+	r.fecha_ruta,
+	r.hora_salida,
+	r.hora_estimada_llegada,
+	r.estado_ruta,
+	TO_CHAR(r.hora_salida, 'HH24:MI') || ' [' || TO_CHAR(r.fecha_ruta, 'DD/MM') || '] - ' || r.nombre_ruta AS ruta_display
+FROM InfoLogistica.Ruta r;
+
+-- Domicilio: "NombreCliente Domicilio (n/total)"  ->  Brenda Niño Artillero (1/1)
+-- n = posición del domicilio entre los del mismo cliente; total = domicilios del cliente.
+CREATE OR REPLACE VIEW InfoLogistica.vw_domicilio_entrega AS
+SELECT
+	d.id_domicilio,
+	c.nombre_cliente || ' ' || d.domicilio
+		|| ' (' || ROW_NUMBER() OVER (PARTITION BY d.id_cliente ORDER BY d.id_domicilio)
+		|| '/'  || COUNT(*)     OVER (PARTITION BY d.id_cliente) || ')' AS domicilio_display,
+	c.nombre_cliente
+FROM InfoPersona.Domicilio_Cliente d
+INNER JOIN InfoPersona.Cliente c ON d.id_cliente = c.id_cliente;
+
+
+-- ============================================================ --
+--                 SEGURIDAD: ROLES, USUARIOS Y PERMISOS         --
+--
+-- La aplicación no tiene tabla de usuarios: cada persona
+-- inicia sesión con su propio usuario de PostgreSQL.
+--
+-- Se separan ROLES de grupo (NOLOGIN, tienen los permisos)
+-- y USUARIOS (LOGIN, con contraseña, heredan del rol):
+--
+--   Usuario                 Rol              Puesto
+--   gerente                 rol_gerente      Gerente
+--   encargado_inventario    rol_inventario   Encargado de inventario
+--   coordinador_logistica   rol_logistica    Coordinador de logística
+--
+-- Los roles son GLOBALES al servidor (no se borran con la BD),
+-- por eso se crean solo si no existen.
+-- ============================================================ --
+
+-- ===== Roles de grupo y usuarios =====
+DO $$
+BEGIN
+	IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_gerente') THEN
+		CREATE ROLE rol_gerente NOLOGIN;
+	END IF;
+	IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_inventario') THEN
+		CREATE ROLE rol_inventario NOLOGIN;
+	END IF;
+	IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'rol_logistica') THEN
+		CREATE ROLE rol_logistica NOLOGIN;
+	END IF;
+
+	IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gerente') THEN
+		CREATE ROLE gerente LOGIN;
+	END IF;
+	IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'encargado_inventario') THEN
+		CREATE ROLE encargado_inventario LOGIN;
+	END IF;
+	IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'coordinador_logistica') THEN
+		CREATE ROLE coordinador_logistica LOGIN;
+	END IF;
+END
+$$;
+
+-- Contraseñas (cámbienlas antes de entregar/desplegar)
+ALTER ROLE gerente               WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT PASSWORD 'Gerente2026!';
+ALTER ROLE encargado_inventario  WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT PASSWORD 'Inventario2026!';
+ALTER ROLE coordinador_logistica WITH LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE INHERIT PASSWORD 'Logistica2026!';
+
+GRANT rol_gerente    TO gerente;
+GRANT rol_inventario TO encargado_inventario;
+GRANT rol_logistica  TO coordinador_logistica;
+
+
+-- ===== Quitar los permisos por defecto de PUBLIC =====
+-- Sin esto cualquier usuario del servidor podría conectarse a la BD
+-- y ejecutar las funciones.
+REVOKE ALL ON DATABASE "DB_Almacen" FROM PUBLIC;
+REVOKE ALL ON SCHEMA public FROM PUBLIC;
+REVOKE ALL ON SCHEMA InfoPersona, InfoLogistica, InfoInventario FROM PUBLIC;
+REVOKE ALL ON ALL FUNCTIONS IN SCHEMA InfoPersona, InfoLogistica, InfoInventario FROM PUBLIC;
+ALTER DEFAULT PRIVILEGES REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
+
+
+-- ===== Funciones de los disparadores: SECURITY DEFINER =====
+-- Los disparadores actualizan tablas a las que el usuario quizá no tiene
+-- acceso (ej. al cancelar una Entrega se modifica la Ruta). Con SECURITY
+-- DEFINER se ejecutan con los permisos del dueño (postgres), así la
+-- integridad de los datos no depende de los permisos de quien hace el cambio.
+ALTER FUNCTION InfoLogistica.fn_descontar_stock()          SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_modificar_stock_detalle()  SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_eliminar_stock_detalle()   SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_completar_entrega()        SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_estado_transporte()        SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_estado_transportista()     SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoInventario.fn_ocupar_anaquel()          SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_cancelar_entrega()         SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+
+-- ============================================================
+-- GERENTE: acceso total (SIUD en todo + secuencias, funciones,
+-- CREATE en los esquemas y objetos futuros)
+-- ============================================================
+GRANT ALL ON DATABASE "DB_Almacen" TO rol_gerente;
+GRANT ALL ON SCHEMA InfoPersona, InfoLogistica, InfoInventario TO rol_gerente;
+
+GRANT ALL ON ALL TABLES    IN SCHEMA InfoPersona, InfoLogistica, InfoInventario TO rol_gerente;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA InfoPersona, InfoLogistica, InfoInventario TO rol_gerente;
+GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA InfoPersona, InfoLogistica, InfoInventario TO rol_gerente;
+
+-- Objetos futuros creados por postgres
+ALTER DEFAULT PRIVILEGES IN SCHEMA InfoPersona, InfoLogistica, InfoInventario
+	GRANT ALL ON TABLES TO rol_gerente;
+ALTER DEFAULT PRIVILEGES IN SCHEMA InfoPersona, InfoLogistica, InfoInventario
+	GRANT ALL ON SEQUENCES TO rol_gerente;
+ALTER DEFAULT PRIVILEGES IN SCHEMA InfoPersona, InfoLogistica, InfoInventario
+	GRANT EXECUTE ON FUNCTIONS TO rol_gerente;
+
+
+-- ============================================================
+-- ENCARGADO DE INVENTARIO
+--   Proveedor ............ SELECT, INSERT
+--   Anaquel, Producto .... SELECT, INSERT, UPDATE, DELETE
+--   Entrega, Detalle ..... SELECT, INSERT, UPDATE, DELETE
+--   Vistas de apoyo ...... SELECT
+-- ============================================================
+GRANT CONNECT ON DATABASE "DB_Almacen" TO rol_inventario;
+GRANT USAGE ON SCHEMA InfoPersona, InfoLogistica, InfoInventario TO rol_inventario;
+
+GRANT SELECT, INSERT ON InfoPersona.Proveedor TO rol_inventario;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+	InfoInventario.Anaquel,
+	InfoInventario.Producto,
+	InfoLogistica.Entrega,
+	InfoLogistica.Detalle_Entrega
+TO rol_inventario;
+
+GRANT SELECT ON InfoLogistica.vw_ruta_entrega, InfoLogistica.vw_domicilio_entrega TO rol_inventario;
+
+-- Secuencias solo de sus tablas (necesarias para el BIGSERIAL al insertar)
+GRANT USAGE, SELECT ON SEQUENCE
+	InfoPersona.proveedor_id_proveedor_seq,
+	InfoInventario.anaquel_id_ubicacion_seq,
+	InfoInventario.producto_id_producto_seq,
+	InfoLogistica.entrega_id_entrega_seq
+TO rol_inventario;
+
+-- Funciones solo de sus tablas
+GRANT EXECUTE ON FUNCTION
+	InfoInventario.fn_ocupar_anaquel(),
+	InfoLogistica.fn_descontar_stock(),
+	InfoLogistica.fn_modificar_stock_detalle(),
+	InfoLogistica.fn_eliminar_stock_detalle(),
+	InfoLogistica.fn_completar_entrega(),
+	InfoLogistica.fn_cancelar_entrega()
+TO rol_inventario;
+
+
+-- ============================================================
+-- COORDINADOR DE LOGÍSTICA
+--   Cliente ............... SELECT, INSERT, UPDATE        (REVOKE DELETE)
+--   Domicilio_Cliente ..... SELECT, INSERT, UPDATE, DELETE
+--   Transportista ......... SELECT, INSERT, UPDATE        (REVOKE DELETE)
+--   Transporte ............ SELECT, UPDATE                (REVOKE INSERT, DELETE)
+--   Ruta, Entrega, Detalle  SELECT, INSERT, UPDATE, DELETE
+--   Producto .............. SELECT + UPDATE solo en la columna stock
+--   Vistas de apoyo ....... SELECT
+-- ============================================================
+GRANT CONNECT ON DATABASE "DB_Almacen" TO rol_logistica;
+GRANT USAGE ON SCHEMA InfoPersona, InfoLogistica, InfoInventario TO rol_logistica;
+
+GRANT SELECT, INSERT, UPDATE ON
+	InfoPersona.Cliente,
+	InfoPersona.Transportista
+TO rol_logistica;
+
+GRANT SELECT, UPDATE ON InfoLogistica.Transporte TO rol_logistica;
+
+GRANT SELECT, INSERT, UPDATE, DELETE ON
+	InfoPersona.Domicilio_Cliente,
+	InfoLogistica.Ruta,
+	InfoLogistica.Entrega,
+	InfoLogistica.Detalle_Entrega
+TO rol_logistica;
+
+GRANT SELECT ON InfoInventario.Producto TO rol_logistica;
+GRANT UPDATE (stock) ON InfoInventario.Producto TO rol_logistica;
+
+GRANT SELECT ON InfoLogistica.vw_ruta_entrega, InfoLogistica.vw_domicilio_entrega TO rol_logistica;
+
+-- Secuencias solo de sus tablas (Transporte no: no puede insertar)
+GRANT USAGE, SELECT ON SEQUENCE
+	InfoPersona.cliente_id_cliente_seq,
+	InfoPersona.domicilio_cliente_id_domicilio_seq,
+	InfoPersona.transportista_id_transportista_seq,
+	InfoLogistica.ruta_id_ruta_seq,
+	InfoLogistica.entrega_id_entrega_seq
+TO rol_logistica;
+
+-- Funciones solo de sus tablas
+GRANT EXECUTE ON FUNCTION
+	InfoLogistica.fn_estado_transporte(),
+	InfoLogistica.fn_estado_transportista(),
+	InfoLogistica.fn_descontar_stock(),
+	InfoLogistica.fn_modificar_stock_detalle(),
+	InfoLogistica.fn_eliminar_stock_detalle(),
+	InfoLogistica.fn_completar_entrega(),
+	InfoLogistica.fn_cancelar_entrega()
+TO rol_logistica;
+
+
+-- ===== Verificación de la matriz de permisos =====
+SELECT
+	u.usuario,
+	t.tabla,
+	CONCAT_WS(' ',
+		CASE WHEN has_table_privilege(u.usuario, t.tabla, 'SELECT') THEN 'S' END,
+		CASE WHEN has_table_privilege(u.usuario, t.tabla, 'INSERT') THEN 'I' END,
+		CASE WHEN has_table_privilege(u.usuario, t.tabla, 'UPDATE') THEN 'U' END,
+		CASE WHEN has_table_privilege(u.usuario, t.tabla, 'DELETE') THEN 'D' END,
+		CASE WHEN t.tabla = 'InfoInventario.Producto' THEN
+			CASE WHEN NOT has_table_privilege(u.usuario, t.tabla, 'UPDATE')
+				AND has_column_privilege(u.usuario, t.tabla, 'stock', 'UPDATE') THEN 'u(stock)' END
+		END
+	) AS permisos
+FROM (VALUES ('gerente'), ('encargado_inventario'), ('coordinador_logistica')) AS u(usuario)
+CROSS JOIN (VALUES
+	('InfoPersona.Cliente'), ('InfoPersona.Domicilio_Cliente'), ('InfoPersona.Proveedor'),
+	('InfoPersona.Transportista'), ('InfoLogistica.Transporte'), ('InfoLogistica.Ruta'),
+	('InfoLogistica.Entrega'), ('InfoLogistica.Detalle_Entrega'),
+	('InfoInventario.Anaquel'), ('InfoInventario.Producto')
+) AS t(tabla)
+ORDER BY t.tabla, u.usuario;
+
+
+-- ===== Comprobación: postgres sigue intacto =====
+SELECT
+	r.rolname                              AS usuario,
+	r.rolsuper                             AS es_superusuario,
+	r.rolcanlogin                          AS puede_iniciar_sesion,
+	pg_get_userbyid(d.datdba)              AS dueno_de_db_almacen
+FROM pg_roles r
+CROSS JOIN pg_database d
+WHERE r.rolname = 'postgres'
+  AND d.datname = 'DB_Almacen';
