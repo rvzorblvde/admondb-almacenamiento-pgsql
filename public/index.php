@@ -81,16 +81,18 @@ unset($grupo);
             </section>
         <?php endforeach; ?>
 
-        <section class="grupo" aria-labelledby="g-reportes">
-            <h2 id="g-reportes">Reportes</h2>
-            <div class="tarjetas">
-                <span class="tarjeta c-reportes deshabilitada">
-                    <svg class="icono" aria-hidden="true"><use href="#i-reportes"/></svg>
-                    <span class="tarjeta-titulo">Reportes</span>
-                    <span class="tarjeta-desc">Consultas y resúmenes</span>
-                </span>
-            </div>
-        </section>
+        <?php if (tieneRol(ROL_GERENTE)): ?>
+            <section class="grupo" aria-labelledby="g-reportes">
+                <h2 id="g-reportes">Reportes</h2>
+                <div class="tarjetas">
+                    <a class="tarjeta c-reportes" href="reportes.php">
+                        <svg class="icono" aria-hidden="true"><use href="#i-reportes"/></svg>
+                        <span class="tarjeta-titulo">Reportes</span>
+                        <span class="tarjeta-desc">Inventario por proveedor y rutas pendientes</span>
+                    </a>
+                </div>
+            </section>
+        <?php endif; ?>
     </div>
 </body>
 </html>
