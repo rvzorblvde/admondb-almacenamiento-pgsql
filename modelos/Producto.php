@@ -357,4 +357,49 @@ class Producto
 
         return $stmt->rowCount();
     }
+
+        /*
+    * ========================================================
+    * CONSULTAR PRODUCTOS PARA CONTROL DE STOCK
+    * ========================================================
+    * No requiere consultar Proveedor ni Anaquel.
+    */
+    public static function listarStock(): array
+    {
+        $sql = "
+            SELECT
+                id_producto,
+                nombre_producto,
+                stock
+            FROM InfoInventario.Producto
+            ORDER BY id_producto
+        ";
+
+        return conectar()->query($sql)->fetchAll();
+    }
+
+
+    /*
+    * ========================================================
+    * MODIFICAR SOLAMENTE EL STOCK
+    * ========================================================
+    * Compatible con el permiso UPDATE(stock) de Logística.
+    */
+    public static function modificarStock(int $idProducto, int $stock): int
+    {
+        $sql = "
+            UPDATE InfoInventario.Producto
+            SET stock = :stock
+            WHERE id_producto = :id_producto
+        ";
+
+        $stmt = conectar()->prepare($sql);
+
+        $stmt->execute([
+            ':stock' => $stock,
+            ':id_producto' => $idProducto
+        ]);
+
+        return $stmt->rowCount();
+    }
 }

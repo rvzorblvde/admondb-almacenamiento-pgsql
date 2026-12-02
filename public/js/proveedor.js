@@ -162,12 +162,12 @@
 
 
     // Confirmar antes de eliminar
-    btnEliminar.addEventListener('click', function (evento) {
+    /*btnEliminar.addEventListener('click', function (evento) {
         const nombre = campoNombre.value.trim() || 'este proveedor';
 
         if (!window.confirm('¿Eliminar a ' + nombre + '? Esta acción no se puede deshacer.'))
             evento.preventDefault();
-    });
+    });*/
 
 
     armarCorreo();

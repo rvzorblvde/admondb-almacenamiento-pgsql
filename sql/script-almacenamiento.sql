@@ -847,7 +847,6 @@ SELECT
 FROM InfoPersona.Domicilio_Cliente d
 INNER JOIN InfoPersona.Cliente c ON d.id_cliente = c.id_cliente;
 
-
 -- ============================================================ --
 --                 SEGURIDAD: ROLES, USUARIOS Y PERMISOS         --
 --
@@ -916,14 +915,19 @@ ALTER DEFAULT PRIVILEGES REVOKE EXECUTE ON FUNCTIONS FROM PUBLIC;
 -- acceso (ej. al cancelar una Entrega se modifica la Ruta). Con SECURITY
 -- DEFINER se ejecutan con los permisos del dueño (postgres), así la
 -- integridad de los datos no depende de los permisos de quien hace el cambio.
-ALTER FUNCTION InfoLogistica.fn_descontar_stock()          SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-ALTER FUNCTION InfoLogistica.fn_modificar_stock_detalle()  SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-ALTER FUNCTION InfoLogistica.fn_eliminar_stock_detalle()   SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-ALTER FUNCTION InfoLogistica.fn_completar_entrega()        SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-ALTER FUNCTION InfoLogistica.fn_estado_transporte()        SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-ALTER FUNCTION InfoLogistica.fn_estado_transportista()     SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-ALTER FUNCTION InfoInventario.fn_ocupar_anaquel()          SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
-ALTER FUNCTION InfoLogistica.fn_cancelar_entrega()         SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+ALTER FUNCTION InfoLogistica.fn_descontar_stock() SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_modificar_stock_detalle() SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_eliminar_stock_detalle() SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_completar_entrega() SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_estado_transporte() SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_estado_transportista() SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoInventario.fn_ocupar_anaquel() SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+ALTER FUNCTION InfoLogistica.fn_cancelar_entrega() SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
+
+-- Recalcular automáticamente el estado de Ruta al modificar Entrega.
+-- Inventario puede modificar Entrega sin tener acceso directo a Ruta.
+ALTER FUNCTION InfoLogistica.fn_actualizar_ruta_entrega() SECURITY DEFINER SET search_path = pg_catalog, pg_temp;
 
 
 -- ============================================================
@@ -984,7 +988,6 @@ GRANT EXECUTE ON FUNCTION
 	InfoLogistica.fn_completar_entrega(),
 	InfoLogistica.fn_cancelar_entrega()
 TO rol_inventario;
-
 
 -- ============================================================
 -- COORDINADOR DE LOGÍSTICA
@@ -1073,3 +1076,24 @@ FROM pg_roles r
 CROSS JOIN pg_database d
 WHERE r.rolname = 'postgres'
   AND d.datname = 'DB_Almacen';
+
+
+SELECT
+    has_table_privilege(
+        'encargado_inventario',
+        'InfoLogistica.Entrega',
+        'UPDATE'
+    ) AS inventario_modifica_entrega,
+
+    has_table_privilege(
+        'coordinador_logistica',
+        'InfoInventario.Producto',
+        'SELECT'
+    ) AS logistica_consulta_producto,
+
+    has_column_privilege(
+        'coordinador_logistica',
+        'InfoInventario.Producto',
+        'stock',
+        'UPDATE'
+    ) AS logistica_modifica_stock;
